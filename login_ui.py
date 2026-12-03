@@ -1,18 +1,35 @@
-import re
+
 import tkinter as tk
 from tkinter import messagebox
 
 login_window = tk.Tk()
-login_window.geometry("900x600+350+90")
-login_window.resizable(False, False)
+login_window.geometry("900x600+250+80")
+
+login_window.minsize(760, 560)
 login_window.title("Passaggio")
 
-#! مسار نسبي عشان يشتغل على جهاز أي حد فينا
-image_label = tk.PhotoImage(file="assets/passaggio.png")
-lbl = tk.Label(login_window, image=image_label, bd=0)
-lbl.place(x=0, y=0)
+#! النص الشمال: فريم أبيض شايل الفورم وواخد 45% من عرض الشاشة
+left_frame = tk.Frame(login_window, bg="white")
+left_frame.place(relx=0, rely=0, relwidth=0.45, relheight=1)
 
-#! create a function to show/hide password
+#! النص اليمين: فريم باللون البني واخد باقي العرض (55% من الشاشة)
+right_frame = tk.Frame(login_window, bg="#2E1E16")
+right_frame.place(relx=0.45, rely=0, relwidth=0.55, relheight=1)
+
+#! نص الخلفية الكريمي في اليمين عشان يكمل لون التذكرة لما الشاشة تكبر
+right_cream_half = tk.Frame(right_frame, bg="#E5DED6")
+right_cream_half.place(relx=0.5, x=-18, rely=0, relwidth=0.5, width=18, relheight=1)
+
+#! تحميل صورة التذكرة وعرضها في منتصف الجزء اليمين بالظبط
+right_img = tk.PhotoImage(file="assets/right_bg.png")
+lbl_right_img = tk.Label(right_frame, image=right_img, bg="#2E1E16", bd=0)
+lbl_right_img.place(relx=0.5, rely=0.5, anchor="center")
+
+#! فريم داخلي متسنتر في النص الشمال شايل الخانات والأزرار وبيتمدد مع الشاشة
+form_frame = tk.Frame(left_frame, bg="white")
+form_frame.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.82, relheight=0.86)
+
+#! متغير ودالة لإظهار وإخفاء الباسورد عند الضغط على زرار show / hide
 n = 1
 def click():
     global n
@@ -25,10 +42,10 @@ def click():
         btn_show.config(text="show")
         n = 1
 
-#! 1 = Sign In , 2 = Create Account
+#! متغير يحدد الوضع الحالي: 1 = تسجيل دخول (Sign In) ، 2 = إنشاء حساب (Create Account)
 mode = 1
 
-#! دالة تنظيف الخانات عند التبديل بين الوضعين
+#! دالة بتفضي كل الخانات وترجع الباسورد مخفي لما نبدل بين الوضعين
 def clear_fields():
     global n
     entry_name.delete(0, tk.END)
@@ -38,131 +55,152 @@ def clear_fields():
     btn_show.config(text="show")
     n = 1
 
-#! Switch to Sign In mode (2 fields: Email & Password)
+#! دالة التبديل لوضع Sign In (بتخفي خانة الاسم وتظبط أماكن الإيميل والباسورد)
 def show_signin():
     global mode
     mode = 1
     clear_fields()
 
-    btn_signin_toggle.config(bg="#18181B", fg="white", font=("Arial", 9, "bold"))
-    btn_create_toggle.config(bg="#F4F4F5", fg="#18181B", font=("Arial", 9))
+    #! تغيير ألوان أزرار التبديل وعناوين الشاشة لتناسب تسجيل الدخول
+    btn_signin_toggle.config(bg="#2E1E16", fg="white", font=("Segoe UI", 9, "bold"))
+    btn_create_toggle.config(bg="#E5DED6", fg="#2E1E16", font=("Segoe UI", 9))
     lbl_welcome.config(text="Welcome back")
     lbl_subtitle.config(text="Sign in to manage your tickets")
     btn_submit.config(text="Sign In")
 
-    #! Hide Full Name field
+    #! إخفاء عنوان وخانة الاسم الكامل في وضع تسجيل الدخول
     lbl_name.place_forget()
     entry_name.place_forget()
 
-    #! Restore original positions for Sign In
-    lbl_email.place(x=55, y=282)
-    entry_email.place(x=55, y=303, width=290, height=32)
+    #! رجوع خانات الإيميل والباسورد وزرار الدخول لأماكنهم الطبيعية
+    lbl_email.place(relx=0, rely=0.36)
+    entry_email.place(relx=0, rely=0.415, relwidth=1.0, relheight=0.075)
 
-    lbl_password.place(x=55, y=345)
-    entry_password.place(x=55, y=366, width=245, height=32)
-    btn_show.place(x=300, y=366, width=45, height=32)
+    lbl_password.place(relx=0, rely=0.525)
+    entry_password.place(relx=0, rely=0.58, relwidth=0.82, relheight=0.075)
+    btn_show.place(relx=0.82, rely=0.58, relwidth=0.18, relheight=0.075)
 
-    btn_submit.place(x=55, y=440, width=290, height=38)
+    btn_submit.place(relx=0, rely=0.73, relwidth=1.0, relheight=0.085)
 
-
-#! Switch to Create Account mode (3 fields: Full Name, Email & Password)
+#! دالة التبديل لوضع Create Account (بتظهر خانة الاسم وتنزل الباقي لتحت)
 def show_create():
     global mode
     mode = 2
     clear_fields()
 
-    btn_create_toggle.config(bg="#18181B", fg="white", font=("Arial", 9, "bold"))
-    btn_signin_toggle.config(bg="#F4F4F5", fg="#18181B", font=("Arial", 9))
+    #! تغيير ألوان أزرار التبديل وعناوين الشاشة علشان تناسب إنشاء حساب جديد
+    btn_create_toggle.config(bg="#2E1E16", fg="white", font=("Segoe UI", 9, "bold"))
+    btn_signin_toggle.config(bg="#E5DED6", fg="#2E1E16", font=("Segoe UI", 9))
     lbl_welcome.config(text="Create account")
     lbl_subtitle.config(text="Sign up to start booking tickets")
     btn_submit.config(text="Create Account")
-  
-    #! Show Full Name and shift Email & Password down cleanly
-    lbl_name.place(x=55, y=276)
-    entry_name.place(x=55, y=296, width=290, height=30)
 
-    lbl_email.place(x=55, y=332)
-    entry_email.place(x=55, y=352, width=290, height=30)
+    #! إظهار عنوان وخانة الاسم الكامل في وضع إنشاء حساب جديد
+    lbl_name.place(relx=0, rely=0.34)
+    entry_name.place(relx=0, rely=0.39, relwidth=1.0, relheight=0.068)
 
-    lbl_password.place(x=55, y=388)
-    entry_password.place(x=55, y=408, width=245, height=30)
-    btn_show.place(x=300, y=408, width=45, height=30)
+    lbl_email.place(relx=0, rely=0.485)
+    entry_email.place(relx=0, rely=0.535, relwidth=1.0, relheight=0.068)
 
-    btn_submit.place(x=55, y=446, width=290, height=36)
+    lbl_password.place(relx=0, rely=0.63)
+    entry_password.place(relx=0, rely=0.68, relwidth=0.82, relheight=0.068)
+    btn_show.place(relx=0.82, rely=0.68, relwidth=0.18, relheight=0.068)
 
+    btn_submit.place(relx=0, rely=0.795, relwidth=1.0, relheight=0.085)
 
-#! دالة الانتقال للصفحة الرئيسية
+#! دالة قفل نافذة الدخول والانتقال للصفحة الرئيسية (جاهزة للربط مع home_ui)
 def open_home_page():
-    #! هنا هنفتح شاشة الصفحة الرئيسية الأول قبل ما نقفل شاشة الدخول
     login_window.destroy()
 
-
-#! دالة التأكد من صيغة الإيميل
+#! دالة التأكد من صيغة الإيميل: حروف قبل @ وبعدها دومين فيه نقطة مش في الأول ولا الآخر
 def is_valid_email(email):
-    return re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", email) is not None
+    if "@" in email and "." in email and " " not in email:
+        name, _, domain = email.partition("@")
+        if name != "" and "@" not in domain and "." in domain and ".." not in domain and not domain.startswith(".") and not domain.endswith("."):
+            return True
+    return False
 
+#! دالة التأكد إن الاسم عبارة عن حروف ومسافات فقط بدون أرقام أو رموز
+def is_valid_name(name):
+    if name.replace(" ", "").isalpha():
+        return True
+    return False
 
-#! Submit button function
-def submit():
+#! دالة فحص البيانات عند الضغط على زرار الدخول أو زرار Enter 
+def submit(event=None):
     email = entry_email.get().strip()
     password = entry_password.get()
 
+    #! فحص البيانات في حالة تسجيل الدخول 
     if mode == 1:
         if email == "" or password == "":
             messagebox.showwarning("Warning", "Please enter your email and password.")
         elif not is_valid_email(email):
             messagebox.showwarning("Warning", "Please enter a valid email address.")
         else:
-            #! هنا كود التأكد من الإيميل والباسورد في الداتابيز (SELECT)
             open_home_page()
+
+    #! فحص البيانات في حالة إنشاء حساب جديد 
     else:
         name = entry_name.get().strip()
         if name == "" or email == "" or password == "":
             messagebox.showwarning("Warning", "Please fill in all fields.")
+        elif not is_valid_name(name):
+            messagebox.showwarning("Warning", "Name must contain letters only.")
         elif not is_valid_email(email):
             messagebox.showwarning("Warning", "Please enter a valid email address.")
         elif len(password) < 6:
             messagebox.showwarning("Warning", "Password must be at least 6 characters.")
         else:
-            #! هنا كود إضافة المستخدم الجديد في الداتابيز (INSERT)
             messagebox.showinfo("Success", "Account created successfully!")
             open_home_page()
 
+#! اسم البرنامج متثبت بإحداثيات ثابتة في الركن العلوي على الشمال
+lbl_logo = tk.Label(left_frame, text="PASSAGGIO", font=("Segoe UI Black", 17), bg="white", fg="#2E1E16")
+lbl_logo.place(x=25, y=20)
 
-lbl_welcome = tk.Label(login_window, text="Welcome back", font=("Arial", 20, "bold"), bg="white", fg="#09090B")
-lbl_welcome.place(x=55, y=165)
+#! عنوان الترحيب الرئيسي والوصف الصغير اللي تحته
+lbl_welcome = tk.Label(form_frame, text="Welcome back", font=("Segoe UI", 19, "bold"), bg="white", fg="#2E1E16")
+lbl_welcome.place(relx=0, rely=0.085)
 
-lbl_subtitle = tk.Label(login_window, text="Sign in to manage your tickets", font=("Arial", 9), bg="white", fg="#71717A")
-lbl_subtitle.place(x=55, y=202)
+lbl_subtitle = tk.Label(form_frame, text="Sign in to manage your tickets", font=("Segoe UI", 9), bg="white", fg="#71717A")
+lbl_subtitle.place(relx=0, rely=0.165)
 
-btn_signin_toggle = tk.Button(login_window, text="Sign In", font=("Arial", 9, "bold"), bg="#18181B", fg="white", activebackground="#18181B", activeforeground="white", bd=0, cursor="hand2", command=show_signin)
-btn_signin_toggle.place(x=55, y=235, width=145, height=34)
+#! زرارين التبديل بين وضع Sign In ووضع Create Account
+btn_signin_toggle = tk.Button(form_frame, text="Sign In", font=("Segoe UI", 9, "bold"), bg="#2E1E16", fg="white", activebackground="#2E1E16", activeforeground="white", bd=0, cursor="hand2", command=show_signin)
+btn_signin_toggle.place(relx=0, rely=0.245, relwidth=0.5, relheight=0.072)
 
-btn_create_toggle = tk.Button(login_window, text="Create Account", font=("Arial", 9), bg="#F4F4F5", fg="#18181B", activebackground="#E4E4E7", activeforeground="#18181B", bd=0, cursor="hand2", command=show_create)
-btn_create_toggle.place(x=200, y=235, width=145, height=34)
+btn_create_toggle = tk.Button(form_frame, text="Create Account", font=("Segoe UI", 9), bg="#E5DED6", fg="#2E1E16", activebackground="#D8CFC5", activeforeground="#2E1E16", bd=0, cursor="hand2", command=show_create)
+btn_create_toggle.place(relx=0.5, rely=0.245, relwidth=0.5, relheight=0.072)
 
-#! Full Name widgets (created now, shown only in Create Account mode)
-lbl_name = tk.Label(login_window, text="Full Name", font=("Arial", 9, "bold"), bg="white", fg="#18181B")
-entry_name = tk.Entry(login_window, font=("Arial", 10), bg="white", fg="#18181B", relief="solid", bd=1, highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#18181B")
+#! عناصر الاسم الكامل (بتتجهز هنا ومبتظهرش غير لما نضغط Create Account)
+lbl_name = tk.Label(form_frame, text="Full Name", font=("Segoe UI", 9, "bold"), bg="white", fg="#2E1E16")
+entry_name = tk.Entry(form_frame, font=("Segoe UI", 10), bg="white", fg="#2E1E16", relief="solid", bd=1, highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#2E1E16")
 
-lbl_email = tk.Label(login_window, text="Email", font=("Arial", 9, "bold"), bg="white", fg="#18181B")
-lbl_email.place(x=55, y=282)
+#! عنوان وخانة إدخال الإيميل
+lbl_email = tk.Label(form_frame, text="Email", font=("Segoe UI", 9, "bold"), bg="white", fg="#2E1E16")
+lbl_email.place(relx=0, rely=0.36)
 
-entry_email = tk.Entry(login_window, font=("Arial", 10), bg="white", fg="#18181B", relief="solid", bd=1, highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#18181B")
-entry_email.place(x=55, y=303, width=290, height=32)
+entry_email = tk.Entry(form_frame, font=("Segoe UI", 10), bg="white", fg="#2E1E16", relief="solid", bd=1, highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#2E1E16")
+entry_email.place(relx=0, rely=0.415, relwidth=1.0, relheight=0.075)
 
-lbl_password = tk.Label(login_window, text="Password", font=("Arial", 9, "bold"), bg="white", fg="#18181B")
-lbl_password.place(x=55, y=345)
+#! عنوان وخانة إدخال الباسورد (واخدة 82% من العرض عشان تسيب مكان لزرار show)
+lbl_password = tk.Label(form_frame, text="Password", font=("Segoe UI", 9, "bold"), bg="white", fg="#2E1E16")
+lbl_password.place(relx=0, rely=0.525)
 
-entry_password = tk.Entry(login_window, font=("Arial", 10), bg="white", fg="#18181B", relief="solid", bd=1, show="*", highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#18181B")
-entry_password.place(x=55, y=366, width=245, height=32)
+entry_password = tk.Entry(form_frame, font=("Segoe UI", 10), bg="white", fg="#2E1E16", relief="solid", bd=1, show="*", highlightthickness=1, highlightbackground="#E4E4E7", highlightcolor="#2E1E16")
+entry_password.place(relx=0, rely=0.58, relwidth=0.82, relheight=0.075)
 
-#! create a button to show/hide password
-btn_show = tk.Button(login_window, text="show", relief="flat", bd=0, bg="#18181B", fg="white", activebackground="#27272A", activeforeground="white", font=("Arial", 9, "bold"), cursor="hand2", command=click)
-btn_show.place(x=300, y=366, width=45, height=32)
+#! زرار إظهار وإخفاء الباسورد جنب خانة الباسورد (باقي الـ 18% من العرض)
+btn_show = tk.Button(form_frame, text="show", relief="flat", bd=0, bg="#2E1E16", fg="white", activebackground="#3E2A20", activeforeground="white", font=("Segoe UI", 9, "bold"), cursor="hand2", command=click)
+btn_show.place(relx=0.82, rely=0.58, relwidth=0.18, relheight=0.075)
 
-#! Submit button (Sign In or Create Account)
-btn_submit = tk.Button(login_window, text="Sign In", font=("Arial", 10, "bold"), bg="#18181B", fg="white", activebackground="#27272A", activeforeground="white", bd=0, cursor="hand2", command=submit)
-btn_submit.place(x=55, y=440, width=290, height=38)
+#! زرار تنفيذ تسجيل الدخول أو إنشاء الحساب
+btn_submit = tk.Button(form_frame, text="Sign In", font=("Segoe UI", 10, "bold"), bg="#2E1E16", fg="white", activebackground="#3E2A20", activeforeground="white", bd=0, cursor="hand2", command=submit)
+btn_submit.place(relx=0, rely=0.73, relwidth=1.0, relheight=0.085)
+
+#! ربط زرار Enter في الكيبورد بدالة submit لتسهيل الدخول
+login_window.bind("<Return>", submit)
+
 
 login_window.mainloop()
