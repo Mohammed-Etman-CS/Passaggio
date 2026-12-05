@@ -75,7 +75,7 @@ def open_main_window(login_window):
     burger_btn.grid(row=0,column=0,pady=(20, 25),sticky="ew")
 
     # Navigation Buttons
-    commands = {"Explore Events": explore_button, "My Tickets": mytickets_button, "Profile": profile_button, "Admin Panel": adminpanel_button}
+    commands = {"Explore Events": explore_button(main_frame), "My Tickets": mytickets_button(main_frame), "Profile": profile_button(main_frame), "Admin Panel": adminpanel_button(main_frame)}
 
     for idx, (icon, label) in enumerate(nav_items, start=1):
         btn = tk.Button(
